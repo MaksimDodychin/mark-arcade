@@ -1,0 +1,91 @@
+{
+  "favorites": true,
+  "counters": true,
+  "persistent": true,
+  "globalSearch": true,
+  "allGames": true,
+  "scoreArithmetic": true,
+  "equalPlaces": true,
+  "villains": true,
+  "scary": true,
+  "coop": true,
+  "newVoices": true,
+  "fedorAudio": true,
+  "stopPreview": true,
+  "mobile": true,
+  "corruptStorage": true,
+  "ranking": [
+    {
+      "id": "kart",
+      "sum": 30
+    },
+    {
+      "id": "zasosalo",
+      "sum": 28
+    },
+    {
+      "id": "phantom",
+      "sum": 28
+    },
+    {
+      "id": "emoplanet",
+      "sum": 27
+    },
+    {
+      "id": "bitva",
+      "sum": 26
+    },
+    {
+      "id": "ghostlife",
+      "sum": 25
+    },
+    {
+      "id": "nightshift",
+      "sum": 25
+    },
+    {
+      "id": "technobunt",
+      "sum": 25
+    },
+    {
+      "id": "polthotel",
+      "sum": 24
+    },
+    {
+      "id": "duel3d",
+      "sum": 24
+    },
+    {
+      "id": "matshtorm",
+      "sum": 24
+    },
+    {
+      "id": "adventure",
+      "sum": 23
+    },
+    {
+      "id": "brain",
+      "sum": 23
+    },
+    {
+      "id": "spider",
+      "sum": 22
+    },
+    {
+      "id": "obzhora",
+      "sum": 22
+    },
+    {
+      "id": "dustmaze",
+      "sum": 21
+    },
+    {
+      "id": "party",
+      "sum": 18
+    },
+    {
+      "id": "draw",
+      "sum": 16
+    }
+  ]
+}

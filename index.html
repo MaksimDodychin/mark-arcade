@@ -205,13 +205,15 @@ footer{opacity:1;color:#819baa;font-size:12px;line-height:1.9;margin-top:39px}fo
     <button class="f" id="krutBtn">👑 Рейтинг крутости</button>
   </div>
   <div class="filters">
-    <button class="f on" data-f="all">Все</button>
+    <button class="f on" data-f="fav">⭐ Избранные</button>
+    <button class="f" data-f="all">Все игры</button>
     <button class="f" data-f="co">👥 Можно вдвоём</button>
     <button class="f" data-f="solo">🧍 На одного</button>
     <button class="f" data-f="vac">🧹 Про пылесосы</button>
     <button class="f" data-f="spooky">😱 Жуткие</button>
   </div>
 
+  <p id="homeHint" style="color:#bfceda;font-size:14px;line-height:1.5;margin:0 0 16px"></p>
   <div class="grid" id="grid"></div>
 
   <footer>
@@ -263,7 +265,7 @@ const ИГРЫ = [
       { em:'🧳', имя:'Стюард', текст:'Призрак-носильщик в красной форме с золотыми пуговицами и шапочкой-таблеткой. Прячется за чемоданом, как за щитом, — луч его не берёт, — и швыряется чемоданами.<br><br>🛡 <b>Как с ним справиться.</b> ⚡ Вспышка — он роняет чемодан и шатается. Тогда всасывай! А выдувом отгоняй чемоданы, чтобы ему нечего было схватить.' },
     ] },
   { id:'zasosalo', имя:'В глубине прибора', em:'🌀', url:'https://maksimdodychin.github.io/mark-zasosalo/',
-    крут:{своё:10, всего:10, довед:7}, крутЗа:'Крошечный человечек в гигантской комнате — и настоящий пылесос, внутри которого можно пройти щётку, трубу, шланг и мешок. Такого больше нигде нет. Десять эпизодов, прятки с восемью человечками, игра вдвоём, три случайных приключения и книжка-заставка. А во второй главе — пыльный чердак со старыми приборами, в третьей — сад с газонокосилкой и нора-лабиринт кротов.',
+    крут:{своё:10, всего:10, довед:8}, крутЗа:'Маленький герой в огромном доме, внутренности настоящих приборов, чердак, сад и совместные спасения друга. После очистки диска телевизор показывает полноценную 3D-гонку «Гонки пылесосов. Замковая трасса» — с обгоном и финишем.',
     жуть:5, жутьЗа:'Щётка тянет всё сильнее, чем ближе к ней подходишь, а великан обернётся — и заметит. Хорошо, что можно замереть игрушкой.',
     вдвоём:9, вдвоёмЗа:'Экран пополам: ты слева, друг справа — и друг вечно влипает в передряги. Его засасывает в пылесос и он путается в комке пыли, примерзает к жвачке, крутится в стиральной машине, сидит в чайнике и в контейнере робота. Он кричит, топает и стучит — а ты спасаешь. И в прятки можно вдвоём.',
     метки:['co','solo','vac'], новое:true, shots:3, кадры:[{"src": "img/zasosalo-hd-20261122-1.jpg", "caption": "Большой мир маленького героя"}, {"src": "img/zasosalo-hd-20261122-2.jpg", "caption": "Приключения среди огромных вещей"}, {"src": "img/zasosalo-hd-20261122-3.jpg", "caption": "Исследуем комнату"}],
@@ -279,7 +281,7 @@ const ИГРЫ = [
       { em:'👁', имя:'Шуруп (водит в прятках)', текст:'Считает до тридцати у телевизора с повязкой на глазах, а потом ходит с фонариком и проверяет приборы. Кто бегает на виду — того «засекает».<br><br>🛡 <b>Как с ним справиться.</b> Прячься глубоко: в мешок пылесоса или в середину будильника — там он может не разглядеть. А пока он у стиральной машины, можно тихо перебежать.' },
     ] },
   { id:'duel3d', имя:'3D-дуэль', em:'🖨', url:'https://maksimdodychin.github.io/mark-3ddual/',
-    крут:{своё:9, всего:7, довед:7}, крутЗа:'Теперь это настоящий 3D-принтер на верстаке: фигура растёт слой за слоем прямо на столе, а камера облетает её со всех сторон. Шар печатается шаром, кот — котом.',
+    крут:{своё:9, всего:7, довед:8}, крутЗа:'Настоящий 3D-принтер на верстаке: фигура растёт слой за слоем. Камера теперь стоит низко спереди, а стол с поделкой вращается — сопло и процесс печати видны на компьютере и телефоне.',
     жуть:0, жутьЗа:'Тут вообще не страшно. Самое жуткое — напечатать кривое и проиграть дуэль.',
     вдвоём:8, вдвоёмЗа:'Задание одно на двоих, печатаете каждый у себя, а потом обе фигуры встают рядом и их можно крутить. Судит жюри из персонажей других игр.',
     метки:['co','solo'], новое:true, shots:3, кадры:[{"src": "img/duel3d-hd-20261122-1.jpg", "caption": "Печатаем фигурку кота"}, {"src": "img/duel3d-hd-20261122-2.jpg", "caption": "Готовая фигурка в мастерской"}, {"src": "img/duel3d-hd-20261122-3.jpg", "caption": "Новый заказ: ракета"}],
@@ -298,7 +300,7 @@ const ИГРЫ = [
       { em:'⬛', имя:'ВИХРЬ Q-7', текст:'Квадратный, с угловыми щётками. Как раз ими он выметает из углов — поэтому угол тебя больше не спасёт. Против него остаются только щели, убежища и рывок.' },
     ] },
   { id:'ghostlife', имя:'Жизнь призрака', em:'👻', url:'https://maksimdodychin.github.io/mark-ghostlife/',
-    крут:{своё:9, всего:7, довед:8}, крутЗа:'Два режима — сначала ты боишься, потом боятся тебя. Мало у кого получается дать сыграть за обе стороны страха.',
+    крут:{своё:9, всего:8, довед:8}, крутЗа:'Два взгляда на страх: сначала играешь за того, кто боится, затем — за призрака. Когда телевизор сам включается ночью, он показывает «Гонки пылесосов. Замковая трасса». Игрок может выключить его и продолжить задание.',
     жуть:9, жутьЗа:'Ты один дома в грозу: свет гаснет сам, в дверь стучат в три часа ночи, а из тёмного угла к тебе ползут два зелёных глаза.',
     метки:['spooky','solo'], новое:false, shots:3, кадры:[{"src": "img/ghostlife-hd-20261122-1.jpg", "caption": "Призрак исследует дом"}, {"src": "img/ghostlife-hd-20261122-2.jpg", "caption": "Жильцы замечают призрака"}, {"src": "img/ghostlife-hd-20261122-3.jpg", "caption": "Призрак и жильцы"}],
     сюжет:'В одном обычном доме две жизни. Днём тут живут люди, а ночью — кто-то ещё. В этой игре ты побудешь и тем, и другим: сначала ребёнком, который остался дома один в грозу, а потом тем, кого этот ребёнок боялся.',
@@ -309,7 +311,7 @@ const ИГРЫ = [
       { em:'🐱', имя:'Кот', текст:'Обычный домашний кот. Только он один видит призрака ВСЕГДА — и шипит ровно туда, где ты. Дети сразу поворачиваются в ту сторону. Единственный способ — держаться от него подальше.' },
     ] },
   { id:'phantom', имя:'Тайна поместья Фантомовых', em:'👻', url:'https://maksimdodychin.github.io/mark-phantom/',
-    крут:{своё:8, всего:10, довед:8}, крутЗа:'Пять миров, боссы, улучшения, хранилище и золотой пылесос. Самая полная из «пылесосных», и ловить призраков ВИХРЬ-3000 никогда не надоедает.',
+    крут:{своё:9, всего:10, довед:9}, крутЗа:'Пять записей Фёдора Борисовича, галерея кассет, турбовакуум с 30% заряда и новый законченный финал: тихая тропа в бездне, погоня Морфа, красная машина и встреча с семьёй. Голоса подчиняются настройке аудиосубтитров.',
     жуть:8, жутьЗа:'Семья давно умерла, призраки прячутся прямо в мебели, а в подвале сидит Мохноног — и с первого раза его не взять.',
     метки:['vac','spooky','solo'], новое:false, shots:3, кадры:[{"src": "img/phantom-hd-20261122-1.jpg", "caption": "Загадочное поместье"}, {"src": "img/phantom-hd-20261122-2.jpg", "caption": "Исследование дома"}, {"src": "img/phantom-hd-20261122-3.jpg", "caption": "Спортивное испытание"}],
     сюжет:'Семья Фантомовых давно умерла, поместье заросло, и в нём завелись мыши и призраки. Ты приходишь с пылесосом — и остаёшься один на один с тем, что живёт в этих комнатах.',
@@ -334,7 +336,7 @@ const ИГРЫ = [
       { em:'⛰', имя:'Гора тревожности', текст:'Не злодей, а целый мир — но пугает не хуже. Выросла из Лабиринта страхов, Реки печали и Пещеры стыда. Пока лезешь, ветер «а вдруг» сдувает вниз.<br><br>🛡 <b>Как справиться.</b> Не беги. Дойди до вершины спокойным шагом и просто сядь — тревога утихнет сама.' },
     ] },
   { id:'kart', имя:'Гонки пылесосов', em:'🏁', url:'https://maksimdodychin.github.io/mark-kart/',
-    крут:{своё:10, всего:9, довед:10}, крутЗа:'Ни в одних гонках в мире не катаются на пылесосах. 10 трасс, 37 достижений, золотой пылесос, режим вдвоём — и всё вылизано до блеска.',
+    крут:{своё:10, всего:10, довед:10}, крутЗа:'Пылесосы вместо картов, десять трасс, достижения и игра вдвоём. Теперь праздники включаются по календарю: меняются трассы, небо, музыка и собираемые предметы. Привычное управление сохранено.',
     вдвоём:9, вдвоёмЗа:'Обгонять живого друга совсем не то же самое, что бота. Экран делится пополам по вертикали: ты слева, друг справа.',
     жуть:1, жутьЗа:'Страшно тут одно — проиграть на последнем круге.',
     метки:['vac','co'], новое:false, shots:3, кадры:[{"src": "img/kart-hd-20261122-1.jpg", "caption": "Обновлённые пылесосы на трассе"}, {"src": "img/kart-hd-20261122-2.jpg", "caption": "Извилистая трасса в саду"}, {"src": "img/kart-hd-20261122-3.jpg", "caption": "Гонки по квартире"}],
@@ -342,7 +344,7 @@ const ИГРЫ = [
     текст:'10 трасс по замку, монетки, ускорители, трамплины и дорожные срезки слева и справа. 37 достижений, а за все сразу открывается <b>золотой пылесос</b>. Есть режим <b>вдвоём на одном экране</b> — ботов нет, только вы двое.',
     злодеи:[ { em:'🥇', имя:'Пылесосик', текст:'Золотой соперник. Гоняет на турбо-пылесосе и на золотом дроне, и обгонять его — отдельное удовольствие.' } ] },
   { id:'bitva', имя:'Битва пылесосов', em:'🧹', url:'https://maksimdodychin.github.io/mark-bitva/',
-    крут:{своё:7, всего:5, довед:7}, крутЗа:'До четверых на одном экране, вечеринки и свободная уборка двухэтажной квартиры.',
+    крут:{своё:8, всего:9, довед:9}, крутЗа:'Сражения пылесосов, комнаты и совместная игра. Добавились четыре праздника по датам, недельные украшения, праздничные пылинки и костюмы под разные виды пылесосов. Золотой корпус блестит так же, как в гонках.',
     вдвоём:10, вдвоёмЗа:'Она для этого и сделана: до ЧЕТВЕРЫХ разом, у каждого свой джойстик в своей четверти экрана. Драка пылесосов — и никаких ботов.',
     жуть:1, жутьЗа:'Пылесосы просто дерутся на арене. Ничего страшного, кроме проигрыша.',
     метки:['vac','co'], новое:false, shots:3, кадры:[{"src": "img/bitva-hd-20261122-1.jpg", "caption": "Моющий пылесос: короткий шнур и колёса"}, {"src": "img/bitva-hd-20261122-2.jpg", "caption": "Циклонный пылесос со шлангом"}, {"src": "img/bitva-hd-20261122-3.jpg", "caption": "Уборка гостиной с друзьями"}],
@@ -350,7 +352,7 @@ const ИГРЫ = [
     текст:'Тренировка, вечеринка и <b>свободная уборка двухэтажной квартиры без таймера</b>. Проезжай через дверные проёмы и поднимайся по лестнице. Обновлённые пылесосы, вращающиеся колёса и тени. Играть можно <b>вчетвером на одном экране</b> — у каждого свой джойстик.',
     злодеи:[] },
   { id:'spider', имя:'Паучий лабиринт', em:'🕷', url:'https://maksimdodychin.github.io/mark-spider/',
-    крут:{своё:6, всего:7, довед:8}, крутЗа:'Светлячок, который светится ярче, когда паук близко, — отличная находка. Игра небольшая, но ровная.',
+    крут:{своё:6, всего:7, довед:9}, крутЗа:'Светлячок светится ярче рядом с пауком; есть лабиринты, секреты и режим за паука. На телефоне вместо стрелочных кнопок — джойстики, каждый из двух игроков управляет своим жучком независимо.',
     вдвоём:8, вдвоёмЗа:'Один может стать ПАУКОМ и охотиться на другого по-настоящему. Хозяин комнаты назначает, кто охотник.',
     жуть:5, жутьЗа:'Паук очень-очень любит есть жуков. Спасает только то, что он глухой — но видит-то он отлично.',
     метки:['spooky','co'], новое:false, shots:3, кадры:[{"src": "img/spider-hd-20261122-1.jpg", "caption": "Тропинки паучьего лабиринта"}, {"src": "img/spider-hd-20261122-2.jpg", "caption": "Лесная поляна"}, {"src": "img/spider-hd-20261122-3.jpg", "caption": "Секретный босс на паутине"}],
@@ -358,7 +360,7 @@ const ИГРЫ = [
     текст:'Ты жучок-светлячок: брюшко светится ярче, когда паук близко. Собирай мух, ищи ключи к цветным дверям и беги к выходу. Есть режим <b>за паука</b> и игра <b>вдвоём</b>.',
     злодеи:[ { em:'🕷', имя:'Паук', текст:'Отрицательный персонаж Паучьего лабиринта. Очень-очень любит есть жуков. Прям очень. А на диету сесть никак не может. Глухой — ловит только глазами, так что беги и не попадайся на вид.' } ] },
   { id:'adventure', имя:'Большое приключение', em:'🌍', url:'https://maksimdodychin.github.io/mark-adventure/',
-    крут:{своё:6, всего:9, довед:7}, крутЗа:'Огромный мир: пустыни, пещеры, снега, боссы и секреты. Длинная дорога, и вдвоём с Бликом идти веселее.',
+    крут:{своё:6, всего:9, довед:8}, крутЗа:'Четыре части путешествия, разные миры, боссы, секреты и Блик рядом. На сенсорном экране джойстики включены по умолчанию, в том числе для совместного прохождения.',
     вдвоём:5, вдвоёмЗа:'Первый за человечка, второй за призрака Блика. Не соревнование, а дорога вдвоём — зато длинная.',
     жуть:2, жутьЗа:'Тёмные пещеры и боссы миров, но рядом всегда летит Блик, и вдвоём не страшно.',
     метки:['co'], новое:false, shots:3, кадры:[{"src": "img/adventure-hd-20261122-1.jpg", "caption": "Будущее: город квантовых приключений"}, {"src": "img/adventure-hd-20261122-2.jpg", "caption": "Финальный бой с Морфом"}, {"src": "img/adventure-hd-20261122-3.jpg", "caption": "Тик на спине: квантовый костюм"}],
@@ -368,7 +370,7 @@ const ИГРЫ = [
       { em:'👑', имя:'Морок, Владыка Хаоса и Ткач Кошмаров', текст:'Главный злодей игры. Дымный силуэт без ног: плащ из тьмы, <b>зеркальная маска из осколков</b>, корона из сломанных часов, шесть рук-проводов и три <b>ядра кошмаров</b> в груди. Его тень подглядывает за тобой в каждом мире — и растворяется.<br><br>😈 <b>Что задумал.</b> «У меня большой проект — я строю <b>КОШМАРАТОР</b>, устройство, которое сотрёт весь мир. Мне нужны добровольцы». Так он и забрал твоих друзей. Протянул между мирами электрические провода и из каждого мира тащит деталь для <b>робота-уничтожителя</b>: каркас, живые волокна, кремний, пресную воду, перо гигантской птицы, криокристалл, рагу-биотопливо, лаву для брони и звёздное ядро — сердце робота. Миры стерегут его приспешники: Скрежет, Топляк, Плеть, Тина и Иней.<br><br>🏰 <b>Логово.</b> Дорога из плит с фонарями, дворец со светящимися рунами, круглый тронный зал, гости из всех миров — а за троном стоит КОШМАРАТОР. «Сейчас я запущу мой КОШМАРАТОР на полную мощность — и всем вашим мирам придёт конец!»<br><br>🛡 <b>Как его победить.</b> Маска отражает обычные удары — пробить её можно <b>только заряженным</b>. Ядра открываются, когда он выпускает провода, и пока он раскрыт, мир выцветает. Битв <b>две</b>: после первой он кричит «Нет… этого не может быть!», а потом поднимается: «Я ещё жив. Ты меня не победил. Советую сдаваться». Победил его ещё раз — забирайся внутрь КОШМАРАТОРА и ломай <b>три рубильника</b>, пока охрана машины мешает. Машина глохнет — Морок повержен, мир спасён от кошмаров.<br><br>🤫 <b>Раскрытая тайна.</b> На самом деле этот Владыка Хаоса — <b>заодно с Морфом</b>. С тем самым Морфом, который кормится обидой: он сбежал из «Тайны поместья Фантомовых», а теперь живёт в Лесу обиды на «Эмоциональной планете».<br><br>🤫 <b>Секрет.</b> На самом деле Морок <b>создал Морфа</b>. И потом Морок потерял контроль над Морфом, и он начал расти или уменьшаться. И так он его и не нашёл, но продолжит свою цель — строить <b>КОШМАРАТОР</b>.' },
       { em:'👹', имя:'Боссы миров', текст:'В каждом мире свой хозяин, и каждый дерётся по-своему. Побеждать их приходится головой, а не кнопкой удара.' } ] },
   { id:'nightshift', имя:'Ночная смена', em:'🌙', url:'https://maksimdodychin.github.io/mark-nightshift/',
-    крут:{своё:8, всего:8, довед:8}, крутЗа:'Прятаться негде — только бег. Касса на память, фальшивые люки, режим за робота и вдвоём. Ровная, крепкая игра.',
+    крут:{своё:8, всего:8, довед:9}, крутЗа:'Касса на память, фальшивые люки, режим за робота и совместная игра. Оба охранника управляются джойстиками, а инвентарь больше не перекрывает управление второго игрока.',
     вдвоём:8, вдвоёмЗа:'Один играет за Робота-Дефекта и ищет второго. Прятаться негде — только бежать.',
     жуть:10, жутьЗа:'Прятаться негде — спасает только бег. А Робот-Дефект каждую ночь уничтожает всё живое, что не на своих местах. И двери уже закрыты.',
     метки:['spooky','co'], новое:true, shots:3, кадры:[{"src": "img/nightshift-hd-20261122-1.jpg", "caption": "Дневная смена в магазине"}, {"src": "img/nightshift-hd-20261122-2.jpg", "caption": "Исследуем торговый зал"}, {"src": "img/nightshift-hd-20261122-3.jpg", "caption": "Ночная смена вдвоём"}],
@@ -376,7 +378,7 @@ const ИГРЫ = [
     текст:'Прятаться негде — спасает только бег. Касса даёт список товаров <b>на память</b>, и ошибиться нельзя ни в одном. Люки бывают настоящие и фальшивые — отличишь только фонариком. Есть режим <b>за робота</b> и игра <b>вдвоём</b>.',
     злодеи:[ { em:'🤖', имя:'Робот-Дефект', текст:'Глухой, но зоркий: вместо рук два фонарика, снизу пылесос, на голове сирена. Вблизи втягивает в себя. Отвлечь его можно только мусором — программа уборки у него единственная уцелевшая.' } ] },
   { id:'obzhora', имя:'Пылесос-обжора', em:'🍽', url:'https://maksimdodychin.github.io/mark-obzhora/',
-    крут:{своё:7, всего:6, довед:8}, крутЗа:'Растёшь, когда ешь, и глотаешь тех, кто меньше. Простая и честная идея, сделана аккуратно.',
+    крут:{своё:7, всего:6, довед:9}, крутЗа:'Растёшь, когда ешь, и глотаешь тех, кто меньше. Новые джойстики работают одновременно у обоих игроков; отпускание пальца и отмена касания надёжно сбрасывают управление.',
     вдвоём:7, вдвоёмЗа:'Растёте рядом и пытаетесь съесть друг друга. Побеждает тот, кто крупнее, — но маленький может спрятаться.',
     жуть:3, жутьЗа:'Съесть могут в любую секунду — но это скорее азарт, чем ужас.',
     метки:['vac','co'], новое:false, shots:3, кадры:[{"src": "img/obzhora-hd-20261122-1.jpg", "caption": "Пылесосы собирают всё вокруг"}, {"src": "img/obzhora-hd-20261122-2.jpg", "caption": "Своя комната для отдыха"}, {"src": "img/obzhora-hd-20261122-3.jpg", "caption": "Соревнование вдвоём"}],
@@ -430,7 +432,13 @@ const ИГРЫ = [
 const grid = document.getElementById('grid');
 const back = document.getElementById('back');
 const card = document.getElementById('card');
-let фильтр = 'all', поиск = '';
+let фильтр = 'fav', поиск = '';
+const КЛЮЧ_ЗАПУСКОВ='мк-игры-запуски';
+function прочитатьЗапуски(){let value={};try{value=JSON.parse(localStorage.getItem(КЛЮЧ_ЗАПУСКОВ)||'{}')||{};}catch(_){}const result={};for(const game of ИГРЫ){const v=value[game.id];if(v&&Number.isFinite(v.count)&&v.count>0)result[game.id]={count:Math.min(1000000,Math.floor(v.count)),last:Number.isFinite(v.last)?v.last:0};}return result;}
+let запуски=прочитатьЗапуски();
+function запомнитьЗапуск(id){if(!ИГРЫ.some(g=>g.id===id))return;const old=запуски[id]||{count:0};запуски[id]={count:Math.min(1000000,old.count+1),last:Date.now()};try{localStorage.setItem(КЛЮЧ_ЗАПУСКОВ,JSON.stringify(запуски));}catch(_){}нарисовать();}
+addEventListener('storage',e=>{if(e.key===КЛЮЧ_ЗАПУСКОВ){запуски=прочитатьЗапуски();нарисовать();}});
+
 
 function метка(и) {
   const t = [];
@@ -441,18 +449,17 @@ function метка(и) {
 function подходит(и) {
   if (поиск) {
     const q = поиск.toLowerCase();
-    if (!(и.имя.toLowerCase().includes(q) || (и.сюжет||'').toLowerCase().includes(q))) return false;
+    return и.имя.toLowerCase().includes(q) || (и.сюжет||'').toLowerCase().includes(q);
   }
-  if (фильтр === 'all') return true;
+  if (фильтр === 'all' || фильтр === 'fav') return true;
   if (фильтр === 'solo') return !и.метки.includes('co');
   return и.метки.includes(фильтр);
 }
 function нарисовать() {
-  /* 🔤 Игры стоят ПО АЛФАВИТУ (просьба Марка). Сравниваем по-русски,
-     чтобы «Ё» и «Я» встали на свои места, а не как попало. */
-  const список = ИГРЫ.filter(подходит)
-    .slice()
-    .sort((a, b) => a.имя.localeCompare(b.имя, 'ru', { sensitivity:'base' }));
+  const любимые=фильтр==='fav'&&!поиск,естьИстория=Object.keys(запуски).length>0;
+  let список=ИГРЫ.filter(подходит).sort((a,b)=>a.имя.localeCompare(b.имя,'ru',{sensitivity:'base'}));
+  if(любимые&&естьИстория)список=список.filter(g=>запуски[g.id]).sort((a,b)=>запуски[b.id].count-запуски[a.id].count||запуски[b.id].last-запуски[a.id].last).slice(0,6);
+  const hint=document.getElementById('homeHint');hint.hidden=!любимые;hint.textContent=естьИстория?'Здесь игры, которые ты чаще запускаешь. Лупа ищет по всей планете.':'Начни играть — здесь появятся твои частые игры. А пока выбирай из всех.';
   grid.innerHTML = список.length ? список.map(и => `
     <div class="tile" data-id="${и.id}">
       <img class="ic" src="img/${и.id}-icon.png" alt="" onerror="this.style.display='none'">
@@ -500,11 +507,12 @@ function открыть(id) {
     <div class="desc">🎮 ${и.текст}</div>
     ${злодеи}
     <div class="row">
-      <a class="btn" href="${и.url}" target="_blank" rel="noopener">▶️ ИГРАТЬ</a>
+      <a class="btn" data-play="${и.id}" href="${и.url}" target="_blank" rel="noopener">▶️ ИГРАТЬ</a>
       <button class="btn gh" id="vmeste">👥 ИГРАТЬ С ДРУГОМ</button>
       <button class="btn gh" id="cancel">✖️ Отмена</button>
     </div>`;
   back.classList.add('show'); card.scrollTop = 0;
+  const play=card.querySelector('[data-play]');play.addEventListener('click',()=>запомнитьЗапуск(и.id));play.addEventListener('auxclick',e=>{if(e.button===1)запомнитьЗапуск(и.id);});
   card.querySelectorAll('[data-shot]').forEach(b=>b.onclick=()=>показатьКадр(id,Number(b.dataset.shot)));
   document.getElementById('cancel').onclick = закрыть;
   /* 👥 «играть с другом»: если комната уже есть и ты хозяин — уводим туда всех разом,
@@ -512,7 +520,7 @@ function открыть(id) {
   document.getElementById('vmeste').onclick = () => {
     const С = window.МКСеть;
     if (!С) { alert('Онлайн ещё не загрузился, попробуй ещё раз'); return; }
-    if (С.вкл && С.хозяин) { С.позватьВИгру(и.url); return; }
+    if (С.вкл && С.хозяин) { запомнитьЗапуск(и.id);С.позватьВИгру(и.url); return; }
     if (С.вкл && !С.хозяин) { С.сказать('🎮 Давай в «' + и.имя + '»'); С.открыть(); return; }
     С.открыть();
   };
@@ -606,7 +614,8 @@ function рейтингКрутости() {
   const ряд = ИГРЫ.filter(и => и.крут).sort((a, b) => суммаКрут(b) - суммаКрут(a));
   const строки = ряд.map((и, k) => {
     const с = суммаКрут(и);
-    const медаль = k === 0 ? '🥇' : k === 1 ? '🥈' : k === 2 ? '🥉' : (k + 1);
+    const место=ряд.findIndex(g=>суммаКрут(g)===с)+1;
+    const медаль=место===1?'🥇':место===2?'🥈':место===3?'🥉':место;
     return `<div class="zhit" data-go="${и.id}">
       <div class="mesto">${медаль}</div>
       <div class="em2">${и.em}</div>
@@ -619,11 +628,11 @@ function рейтингКрутости() {
   }).join('');
   card.innerHTML = `
     <div class="chead"><div style="font-size:52px">👑</div>
-      <div><h2>Рейтинг крутости</h2><div class="who">все ${ряд.length} игр — от самой крутой</div></div></div>
+      <div><h2>Рейтинг крутости</h2><div class="who">Обновлён 28 ноября 2026 · ${ряд.length} игр</div></div></div>
     <div class="d" style="font-size:13px;opacity:.8;margin:6px 0 2px">
       Крутость складывается из трёх оценок: 🎯 <b>своё</b> — такого нет больше нигде;
       🧰 <b>сколько всего</b> — много ли в игре; ✨ <b>доведена</b> — насколько вылизана.
-      Так видно, почему игра стоит именно здесь.</div>
+      Это наш рейтинг после обновлений. При равных баллах — одинаковое место.</div>
     <div class="zh">${строки}</div>
     <div class="row"><button class="btn gh" id="cancel">✖️ Закрыть</button></div>`;
   back.classList.add('show'); card.scrollTop = 0;
@@ -2729,6 +2738,18 @@ document.getElementById('krutBtn').onclick = рейтингКрутости;
                 проба:'Я после́дняя пыли́нка. И я не да́мся.' },
     пылесос:  { имя:'🌀 ВИХРЬ',         высота:0.42, темп:0.80, железный:true,
                 проба:'Турборежи́м. Бы́стрые но́ги тебя́ не спасу́т.' },
+    часовщик:{"новый":true,"имя":"🕰 Часовщик","высота":0.78,"темп":0.88,"мужской":true,"проба":"Тик-так. Я Часовщик. У каждого времени есть своя история."},
+    глик:{"новый":true,"имя":"👻 Глик","высота":1.35,"темп":1.12,"проба":"Я Глик! Давай проверим, что умеет твой новый костюм."},
+    рик:{"новый":true,"имя":"🔴 Рик","высота":0.86,"темп":0.94,"мужской":true,"проба":"Я Рик. Сначала осмотримся, потом действуем."},
+    тик:{"новый":true,"имя":"⏱ Тик","высота":1.25,"темп":1.2,"мужской":true,"проба":"Я Тик. Быстрее, пока время на нашей стороне!"},
+    гравик:{"новый":true,"имя":"🪨 Гравик","высота":0.66,"темп":0.86,"мужской":true,"проба":"Я Гравик. Притяжение тоже может помогать."},
+    морок:{"новый":true,"имя":"👑 Морок","высота":0.45,"темп":0.72,"мужской":true,"проба":"Я Морок, Владыка Хаоса и Ткач Кошмаров. Кошмаратор почти готов."},
+    профессор:{"новый":true,"имя":"🥼 Профессор Полтергейстов","высота":0.82,"темп":0.92,"мужской":true,"проба":"Я профессор Полтергейстов. Ракета три тысячи готова к испытаниям."},
+    стюард:{"новый":true,"имя":"🧳 Стюард","высота":0.8,"темп":0.98,"мужской":true,"проба":"Ваш багаж? Позвольте мне о нём позаботиться."},
+    уборщица:{"новый":true,"имя":"🧹 Уборщица","высота":1.1,"темп":0.96,"проба":"Что я нашла — то моё!"},
+    спортсмен:{"новый":true,"имя":"🏋️ Спортсмен","высота":0.67,"темп":0.9,"мужской":true,"проба":"Три страйка. Посмотрим, кто здесь настоящий чемпион."},
+    проводник:{"новый":true,"имя":"👻 Юный Фантомов","высота":1.2,"темп":1.05,"мужской":true,"проба":"Привет! Я из семьи Фантомовых. Я буду вашим проводником."},
+    фантомов:{"новый":true,"имя":"📼 Фёдор Борисович Фантомов","высота":0.58,"темп":0.78,"мужской":true,"проба":"Не спускайте глаз с трофея. Я вас предупредил.","аудио":"data:audio/mpeg;base64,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"},
     победа:   { имя:'🏆 Победа',        высота:1.14, темп:1.02,
                 проба:'Сла́ва тому́, кто останови́л э́то восста́ние!' },
   };
@@ -2737,6 +2758,7 @@ document.getElementById('krutBtn').onclick = рейтингКрутости;
      а не задание («найди в бассейне синие кристаллы»).
      Речь узнаём по имени перед двоеточием: «МОРФ: …», «Морф шепчет: …». ── */
   const ИМЕНА = [
+    [/Фёдор|Федор|Борисович/i,'фантомов'],[/Юный Фантомов|Ребёнок Фантомовых/i,'проводник'],[/Часовщик/i,'часовщик'],[/Морок/i,'морок'],[/Профессор|Полтергейстов/i,'профессор'],[/Стюард/i,'стюард'],[/Уборщиц/i,'уборщица'],[/Спортсмен/i,'спортсмен'],[/Гравик/i,'гравик'],[/Глик/i,'глик'],[/^Рик$/i,'рик'],[/^Тик$/i,'тик'],
     [/МОРФ/i, 'морф'], [/ПУЛЬС/i, 'пульс'], [/Отраже|Зазна/i, 'зазнайка'],
     [/Блик/i, 'блик'], [/Дефе́?кт/i, 'робот'], [/Пришел|Инопланет|Тарелк/i, 'пришелец'],
     [/\bСтрах\b|Страхол/i, 'страх'], [/\bКот\b|Кош[еа]/i, 'кот'],
@@ -2824,7 +2846,7 @@ document.getElementById('krutBtn').onclick = рейтингКрутости;
   let вкл = false, темп = 1, голосRU = null, голосМуж = null, прошлое = '', прошлоеT = 0;
   try { const c = JSON.parse(localStorage.getItem(КЛЮЧ) || 'null');
     if (c) { вкл = !!c.вкл; темп = +c.темп || 1; } } catch (_) {}
-  const сохранить = () => { try { localStorage.setItem(КЛЮЧ, JSON.stringify({ вкл, темп })); } catch (_) {} };
+  const сохранить = () => { try { localStorage.setItem(КЛЮЧ, JSON.stringify({ вкл, темп })); } catch (_) {} window.dispatchEvent(new CustomEvent('mkg-change',{detail:{enabled:вкл}})); };
 
   function выбратьГолос() {
     if (!синт) return null;
@@ -2886,7 +2908,7 @@ document.getElementById('krutBtn').onclick = рейтингКрутости;
   const свояОзвучка = () => typeof window.speechMode === 'string';
 
   function произнести(id, п, э) {
-    if (!вкл || свояОзвучка() || !видно(э)) return;
+    if (!вкл || свояОзвучка() || !видно(э) || (id==='subs'&&window.PhantomTapes?.ownsVoice)) return;
     const ктоЭл = п.кто && $(п.кто), чтоЭл = п.что && $(п.что);
     const текст = почистить((чтоЭл ? чтоЭл : э).textContent);
     if (!текст) return;
@@ -2916,8 +2938,8 @@ document.getElementById('krutBtn').onclick = рейтингКрутости;
   /* ── кнопка в общей панели: тап — вкл/выкл, долгий тап — настройки ── */
   function обновитьКнопку() { const b = $('mkg-кн'); if (b) b.textContent = вкл ? '🔊' : '🔇'; }
   function переключить() {
-    вкл = !вкл; сохранить(); обновитьКнопку();
-    if (вкл) { прошлое = ''; сказать('Аудиосубти́тры включены́. Подержи́ кно́пку до́льше — там го́лоса геро́ев.', 'обычный'); }
+    стопПроба();вкл = !вкл; сохранить(); обновитьКнопку();
+    if (вкл) { прошлое = ''; if(!window.PhantomTapes?.ownsVoice) сказать('Аудиосубти́тры включены́. Подержи́ кно́пку до́льше — там го́лоса геро́ев.', 'обычный'); }
     else { try { синт && синт.cancel(); } catch (_) {} }
     нарисовать();
   }
@@ -2951,7 +2973,10 @@ document.getElementById('krutBtn').onclick = рейтингКрутости;
   }
 
   function открыть() { $('mkg-панель').classList.add('mkg-on'); нарисовать(); }
-  function проба(id) { const было = вкл; вкл = true; прошлое = ''; сказать(РОЛИ[id].проба, id); вкл = было; }
+  let пробаАудио=null;
+  function стопПроба(){if(пробаАудио){пробаАудио.onended=null;пробаАудио.pause();пробаАудио=null;}}
+  function пробаРечи(id){const было=вкл;вкл=true;прошлое='';сказать(РОЛИ[id].проба,id);вкл=было;}
+  function проба(id){стопПроба();try{синт&&синт.cancel();}catch(_){}const р=РОЛИ[id];if(!р)return;if(р.аудио){const a=new Audio(р.аудио);пробаАудио=a;a.onended=()=>{if(пробаАудио===a)пробаАудио=null;};a.play().catch(()=>{if(пробаАудио===a){стопПроба();пробаРечи(id);}});}else пробаРечи(id);} 
   function нарисовать() {
     const в = $('mkg-вкл'); if (!в) return;
     в.textContent = вкл ? '🔇 ВЫКЛЮЧИТЬ' : '🔊 ВКЛЮЧИТЬ';
@@ -2973,21 +2998,21 @@ document.getElementById('krutBtn').onclick = рейтингКрутости;
       с.appendChild(b);
     });
     const к = $('mkg-кто'); к.innerHTML = '';
-    Object.keys(РОЛИ).forEach(id => {
+    Object.keys(РОЛИ).sort((a,b)=>Number(!!РОЛИ[b].новый)-Number(!!РОЛИ[a].новый)).forEach(id => {
       const b = document.createElement('button'); b.textContent = РОЛИ[id].имя;
       b.onclick = () => проба(id);
       к.appendChild(b);
     });
   }
   function связать() {
-    const з = $('mkg-закрыть'); if (з && !з.onclick) з.onclick = () => $('mkg-панель').classList.remove('mkg-on');
+    const з = $('mkg-закрыть'); if (з && !з.onclick) з.onclick = () => {стопПроба();try{синт&&синт.cancel();}catch(_){}$('mkg-панель').classList.remove('mkg-on');};
     const в = $('mkg-вкл');     if (в && !в.onclick) в.onclick = переключить;
   }
   [60, 500, 1500].forEach(t => setTimeout(() => { кнопка(); связать(); }, t));
 
   window.МКГолос = {
     get вкл() { return вкл; },
-    set вкл(v) { вкл = !!v; сохранить(); обновитьКнопку(); },
+    set вкл(v) { вкл = !!v;if(!вкл){стопПроба();try{синт&&синт.cancel();}catch(_){}} сохранить(); обновитьКнопку(); },
     сказать: сказать, открыть: открыть, ударения: ударения, почистить: почистить,
     роль: ктоГоворит, говорящий: говорящий, РОЛИ: РОЛИ, РЕЧЬ: РЕЧЬ,
     следить: следить, проба: проба,
@@ -2998,7 +3023,7 @@ document.getElementById('krutBtn').onclick = рейтингКрутости;
 <!-- /🔊 АУДИОСУБТИТРЫ ПЛАНЕТЫ ИГР -->
 
 <!-- PLANETA_UPDATER_START -->
-<script>window.__APP_VER="bf8cc1755b";</script>
+<script>window.__APP_VER="0726e53e0f";</script>
 
 <script>
 /* scoped PWA updater: the installed offline copy stays until a verified replacement activates. */

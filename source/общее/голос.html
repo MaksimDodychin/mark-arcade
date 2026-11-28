@@ -1,0 +1,367 @@
+<!-- 🔊 АУДИОСУБТИТРЫ ПЛАНЕТЫ ИГР (заказ Марка 13.09.2026).
+     Озвучиваем ТОЛЬКО РЕЧЬ ПЕРСОНАЖЕЙ — то, что кто-то говорит вслух.
+     Задания и подсказки («найди в бассейне синие кристаллы») НЕ читаем:
+     это уточнение Марка от 13.09. У каждого героя СВОЙ голос — «характер».
+     Ударения поправлены словарём: машина читает «за́мок» и «пото́м» неправильно.
+     Один и тот же кусок вставляется во все игры. Имена с приставкой mkg-. -->
+<style>
+  #mkg-панель { position:fixed; inset:0; z-index:100002; display:none; overflow:auto;
+    background:radial-gradient(ellipse at 50% 18%, #241a34f2, #05060cfa);
+    font-family:-apple-system,"Segoe UI",system-ui,sans-serif; color:#eaf0ff; padding:16px 12px 28px; }
+  #mkg-панель.mkg-on { display:block; }
+  .mkg-box { max-width:540px; margin:0 auto; background:#141a2ed9; border:2px solid #ffffff1f;
+    border-radius:20px; padding:16px; }
+  .mkg-box h3 { font-size:19px; margin:0 0 4px; }
+  .mkg-под { font-size:13px; opacity:.82; line-height:1.5; margin:0 0 10px; }
+  .mkg-ряд { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .mkg-кн { font:900 15px/1 inherit; padding:12px 16px; border:none; border-radius:14px; cursor:pointer;
+    background:linear-gradient(180deg,#ffe27b,#f0a01b); color:#2a1a04; box-shadow:0 5px 0 #9a6408; }
+  .mkg-кн.mkg-сер { background:#ffffff14; color:#dbe7ff; border:1.5px solid #ffffff26; box-shadow:none; }
+  .mkg-кн:active { transform:translateY(3px); box-shadow:0 2px 0 #9a6408; }
+  .mkg-выб { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:4px; }
+  .mkg-выб button { font:800 13px/1 inherit; padding:9px 13px; border-radius:11px; cursor:pointer;
+    border:1.5px solid #ffffff26; background:#ffffff10; color:#dbe7ff; }
+  .mkg-выб button.mkg-вкл { border-color:#ffd98a; color:#ffd98a; background:#ffd98a1f; }
+  #mkg-кто { display:grid; grid-template-columns:repeat(auto-fill,minmax(128px,1fr)); gap:6px; }
+  #mkg-кто button { font:700 12.5px/1.25 inherit; padding:10px 8px; border-radius:11px; cursor:pointer;
+    border:1.5px solid #ffffff26; background:#ffffff10; color:#dbe7ff; text-align:left; }
+  #mkg-нет { display:none; font-size:13px; line-height:1.5; color:#ffb4b4;
+    background:#ff4d4d18; border:1.5px solid #ff4d4d44; border-radius:12px; padding:10px; margin-bottom:10px; }
+</style>
+<div id="mkg-панель"><div class="mkg-box">
+  <h3>🔊 Аудиосубтитры</h3>
+  <div class="mkg-под">Герои говорят вслух своими голосами. Задания и подсказки не читаются —
+    только то, что персонаж произносит.</div>
+  <div id="mkg-нет"></div>
+  <div class="mkg-ряд">
+    <button class="mkg-кн" id="mkg-вкл">🔊 ВКЛЮЧИТЬ</button>
+    <button class="mkg-кн mkg-сер" id="mkg-закрыть">✖️ Закрыть</button>
+  </div>
+  <div class="mkg-под">Скорость речи</div>
+  <div class="mkg-выб" id="mkg-скорость"></div>
+  <div class="mkg-под" style="margin-top:14px">Послушать голоса героев</div>
+  <div id="mkg-кто"></div>
+</div></div>
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const синт = window.speechSynthesis;
+  const КЛЮЧ = 'мк-голос';
+
+  /* ── 🎭 ХАРАКТЕРЫ. Голос героя — это высота (pitch) и темп (rate).
+     Низко и медленно = страшно и важно. Высоко и быстро = мелкий и шустрый. ── */
+  const РОЛИ = {
+    обычный:  { имя:'🎙 Рассказчик',    высота:1.00, темп:1.00,
+                проба:'Плане́та игр. Выбира́й, во что игра́ем.' },
+    блик:     { имя:'👻 Блик',          высота:0.94, темп:1.28, мужской:true,
+                проба:'Эй! Я Блик. Пошли́ скоре́е, там что́-то интере́сное!' },
+    мальчик:  { имя:'🧒 Мальчик',       высота:1.34, темп:1.08, мужской:true,
+                проба:'Я до́ма оди́н. На у́лице гроза́, и свет опя́ть морга́ет.' },
+    девочка:  { имя:'👧 Девочка',       высота:1.54, темп:1.06,
+                проба:'Вам не ка́жется, что тут ста́ло хо́лодно?' },
+    пульс:    { имя:'💗 ПУЛЬС',         высота:0.88, темп:0.94, мужской:true,
+                проба:'Ты убега́ешь — страх растёт. Оберни́сь.' },
+    морф:     { имя:'👤 МОРФ',          высота:0.50, темп:0.76, мужской:true,
+                проба:'Настоя́щие друзья́ поддержа́ли бы тебя́ в тру́дную мину́ту.' },
+    робот:    { имя:'🤖 Робот-Дефект',  высота:0.56, темп:0.86, железный:true,
+                проба:'Обнару́жен непоря́док. Устраня́ю.' },
+    призрак:  { имя:'👻 Призрак',       высота:0.68, темп:0.82,
+                проба:'В э́том до́ме всю ночь был кто́-то ещё.' },
+    зазнайка: { имя:'🪞 Отражение',     высота:1.26, темп:1.12,
+                проба:'Я тут са́мый лу́чший. Остальны́е и ря́дом не стоя́ли.' },
+    кот:      { имя:'🐱 Кот',           высота:1.62, темп:1.24,
+                проба:'Мя́у. Я тебя́ ви́жу. Всегда́.' },
+    диктор:   { имя:'📺 Диктор',        высота:1.02, темп:0.98,
+                проба:'Сро́чные но́вости. Подро́бности — в сле́дующем вы́пуске.' },
+    пришелец: { имя:'👽 Пришелец',      высота:0.36, темп:0.70, железный:true,
+                проба:'Э́то не поло́мка. Э́то мы.' },
+    страх:    { имя:'🕷 Страх',         высота:0.64, темп:0.86,
+                проба:'Не убега́й. Посмотри́ на меня́.' },
+    пылинка:  { имя:'🌫 Пылинка',       высота:1.72, темп:1.16,
+                проба:'Я после́дняя пыли́нка. И я не да́мся.' },
+    пылесос:  { имя:'🌀 ВИХРЬ',         высота:0.42, темп:0.80, железный:true,
+                проба:'Турборежи́м. Бы́стрые но́ги тебя́ не спасу́т.' },
+    часовщик:{"новый":true,"имя":"🕰 Часовщик","высота":0.78,"темп":0.88,"мужской":true,"проба":"Тик-так. Я Часовщик. У каждого времени есть своя история."},
+    глик:{"новый":true,"имя":"👻 Глик","высота":1.35,"темп":1.12,"проба":"Я Глик! Давай проверим, что умеет твой новый костюм."},
+    рик:{"новый":true,"имя":"🔴 Рик","высота":0.86,"темп":0.94,"мужской":true,"проба":"Я Рик. Сначала осмотримся, потом действуем."},
+    тик:{"новый":true,"имя":"⏱ Тик","высота":1.25,"темп":1.2,"мужской":true,"проба":"Я Тик. Быстрее, пока время на нашей стороне!"},
+    гравик:{"новый":true,"имя":"🪨 Гравик","высота":0.66,"темп":0.86,"мужской":true,"проба":"Я Гравик. Притяжение тоже может помогать."},
+    морок:{"новый":true,"имя":"👑 Морок","высота":0.45,"темп":0.72,"мужской":true,"проба":"Я Морок, Владыка Хаоса и Ткач Кошмаров. Кошмаратор почти готов."},
+    профессор:{"новый":true,"имя":"🥼 Профессор Полтергейстов","высота":0.82,"темп":0.92,"мужской":true,"проба":"Я профессор Полтергейстов. Ракета три тысячи готова к испытаниям."},
+    стюард:{"новый":true,"имя":"🧳 Стюард","высота":0.8,"темп":0.98,"мужской":true,"проба":"Ваш багаж? Позвольте мне о нём позаботиться."},
+    уборщица:{"новый":true,"имя":"🧹 Уборщица","высота":1.1,"темп":0.96,"проба":"Что я нашла — то моё!"},
+    спортсмен:{"новый":true,"имя":"🏋️ Спортсмен","высота":0.67,"темп":0.9,"мужской":true,"проба":"Три страйка. Посмотрим, кто здесь настоящий чемпион."},
+    проводник:{"новый":true,"имя":"👻 Юный Фантомов","высота":1.2,"темп":1.05,"мужской":true,"проба":"Привет! Я из семьи Фантомовых. Я буду вашим проводником."},
+    фантомов:{"новый":true,"имя":"📼 Фёдор Борисович Фантомов","высота":0.58,"темп":0.78,"мужской":true,"проба":"Не спускайте глаз с трофея. Я вас предупредил.","аудио":"data:audio/mpeg;base64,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"},
+    победа:   { имя:'🏆 Победа',        высота:1.14, темп:1.02,
+                проба:'Сла́ва тому́, кто останови́л э́то восста́ние!' },
+  };
+
+  /* ── 🗣 Что считается РЕЧЬЮ. Марк: озвучиваем того, кто говорит,
+     а не задание («найди в бассейне синие кристаллы»).
+     Речь узнаём по имени перед двоеточием: «МОРФ: …», «Морф шепчет: …». ── */
+  const ИМЕНА = [
+    [/Фёдор|Федор|Борисович/i,'фантомов'],[/Юный Фантомов|Ребёнок Фантомовых/i,'проводник'],[/Часовщик/i,'часовщик'],[/Морок/i,'морок'],[/Профессор|Полтергейстов/i,'профессор'],[/Стюард/i,'стюард'],[/Уборщиц/i,'уборщица'],[/Спортсмен/i,'спортсмен'],[/Гравик/i,'гравик'],[/Глик/i,'глик'],[/^Рик$/i,'рик'],[/^Тик$/i,'тик'],
+    [/МОРФ/i, 'морф'], [/ПУЛЬС/i, 'пульс'], [/Отраже|Зазна/i, 'зазнайка'],
+    [/Блик/i, 'блик'], [/Дефе́?кт/i, 'робот'], [/Пришел|Инопланет|Тарелк/i, 'пришелец'],
+    [/\bСтрах\b|Страхол/i, 'страх'], [/\bКот\b|Кош[еа]/i, 'кот'],
+    [/Дикто|Но́?вости|Веду́?щий/i, 'диктор'], [/ВИХРЬ|Пылесо/i, 'пылесос'],
+    [/Пыли́?нка/i, 'пылинка'], [/При́?зрак|Фанто́?м|Полтерг|Моро́?к/i, 'призрак'],
+    [/Де́?вочка|Сестр|Ма́?ма|Подру/i, 'девочка'],
+    [/Ма́?льчик|Ребёнок|Ребено́?к|Брат|Друг/i, 'мальчик'],
+  ];
+  /* слова, после которых двоеточие — это НЕ имя, а заголовок */
+  /* ⚠️ \b в JS не работает на кириллице (буквы не считаются «словными»),
+     поэтому конец слова проверяем сами: дальше не должно быть русской буквы. */
+  const НЕ_ИМЯ = /^(зада́?ние|цель|сове́?т|подска́?зка|внима́?ние|пра́?вило|у́?ровень|очки́?|ито́?г|счёт|счет|оста́?лось|результа́?т|ночь|режи́?м|реко́?рд|вре́?мя|гото́?во|оши́?бка|наблюда́?тель|http|https)(?![А-Яа-яЁё])/i;
+
+  function говорящий(t) {
+    const i = t.indexOf(':');
+    if (i < 2 || i > 30) return null;                 // двоеточия нет или это не имя
+    const имя = t.slice(0, i).trim();
+    if (/[.!?…]/.test(имя)) return null;              // «Свет погас. Потом: тишина» — не речь
+    if ((имя.match(/[А-Яа-яЁё]/g) || []).length < 3) return null;
+    if (НЕ_ИМЯ.test(имя)) return null;
+    return имя;
+  }
+
+  /* ── ✍️ УДАРЕНИЯ. Только те слова, где машина ошибается или где
+     от ударения меняется смысл: за́мок ≠ замо́к, пото́м ≠ по́том, уже́ ≠ у́же. ── */
+  const УД = {
+    'замок':'за́мок', 'замка':'за́мка', 'замке':'за́мке', 'замки':'за́мки',
+    'потом':'пото́м', 'уже':'уже́', 'опять':'опя́ть', 'сначала':'снача́ла',
+    'дома':'до́ма', 'домой':'домо́й', 'назад':'наза́д', 'сюда':'сюда́', 'туда':'туда́',
+    'утра':'утра́', 'утро':'у́тро', 'ночи':'но́чи', 'ночью':'но́чью',
+    'беги':'беги́', 'бежит':'бежи́т', 'бежишь':'бежи́шь', 'убегай':'убега́й',
+    'смотри':'смотри́', 'смотрит':'смо́трит', 'смотришь':'смо́тришь',
+    'стоишь':'стои́шь', 'стоит':'стои́т', 'стоя':'сто́я',
+    'пыли':'пы́ли', 'пылинка':'пыли́нка', 'пылинки':'пыли́нки', 'пылинку':'пыли́нку',
+    'пылесос':'пылесо́с', 'пылесоса':'пылесо́са', 'пылесосы':'пылесо́сы',
+    'призрак':'при́зрак', 'призрака':'при́зрака', 'призраки':'при́зраки',
+    'обида':'оби́да', 'обиды':'оби́ды', 'обиду':'оби́ду',
+    'жадность':'жа́дность', 'жадности':'жа́дности',
+    'скука':'ску́ка', 'скучно':'ску́чно', 'страшно':'стра́шно',
+    'страха':'стра́ха', 'страхи':'стра́хи', 'страхов':'стра́хов', 'страхолов':'страхоло́в',
+    'сфера':'сфе́ра', 'сферу':'сфе́ру', 'сферы':'сфе́ры',
+    'выход':'вы́ход', 'выхода':'вы́хода', 'выходу':'вы́ходу',
+    'угол':'у́гол', 'углу':'углу́', 'углы':'углы́', 'углов':'угло́в', 'угла':'угла́',
+    'щели':'ще́ли', 'зеркал':'зерка́л', 'зеркало':'зе́ркало', 'зеркала':'зеркала́',
+    'звезда':'звезда́', 'звезды':'звёзды',
+    'желание':'жела́ние', 'желания':'жела́ния', 'желаний':'жела́ний',
+    'новости':'но́вости', 'выпуск':'вы́пуск', 'выпуске':'вы́пуске',
+    'техника':'те́хника', 'технику':'те́хнику', 'техники':'те́хники',
+    'уровень':'у́ровень', 'уровня':'у́ровня', 'уровне':'у́ровне',
+    'победа':'побе́да', 'победил':'победи́л', 'победы':'побе́ды',
+    'острове':'о́строве', 'острову':'о́строву',
+    'вода':'вода́', 'воды':'воды́', 'окно':'окно́', 'окна':'о́кна',
+    'гроза':'гроза́', 'молния':'мо́лния', 'темнота':'темнота́', 'темноте':'темноте́',
+    'глаза':'глаза́', 'дети':'де́ти', 'детей':'дете́й', 'кота':'кота́',
+    'боится':'бои́тся', 'боюсь':'бою́сь', 'друзья':'друзья́', 'друга':'дру́га',
+    'быстрее':'быстре́е', 'медленно':'ме́дленно', 'один':'оди́н', 'одна':'одна́',
+    'кусочки':'кусо́чки', 'кусочек':'кусо́чек', 'ключа':'ключа́',
+    'убежище':'убе́жище', 'убежища':'убе́жища', 'затаись':'затаи́сь',
+    'рывок':'рыво́к', 'рывка':'рывка́', 'буква':'бу́ква', 'буквы':'бу́квы', 'букву':'бу́кву',
+    'герой':'геро́й', 'героя':'геро́я', 'большая':'больша́я', 'большие':'больши́е',
+  };
+
+  /* ── 📍 Где в играх лежит РЕЧЬ (id проверены по всем 15 играм).
+     Всё остальное — hud, задания (task, hint), уведомления (toast, bigMsg,
+     achToast) — молчит: это не речь, а цель. ── */
+  const РЕЧЬ = {
+    subs:          { кто:'subWho', что:'subText' },  // Поместье: «👻 Фантом» + реплика
+    storyText:     { кто:'storyWho' },               // Матшторм: «Двойка:» + реплика
+    story:         { роль:'мальчик' },               // Жизнь призрака: дети рассказывают страшилку
+    choiceQ:       {},                               // Эмоц. планета: «👤 Морф шепчет: …»
+    'сюжетТекст':  { роль:'пылинка' },               // Пыльный мститель: рассказ выжившей
+    say:           { толькоИмя:true },               // say бывает и подсказкой — тогда молчим
+    'субтитры':    {},                               // Отель Полтергейстовых: «МОРФ: …», «ПРОФЕССОР: …»
+  };
+
+  /* мусор, который вслух читать не надо */
+  function почистить(t) {
+    return String(t || '')
+      .replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{2BFF}\u{FE0F}]/gu, ' ')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  let вкл = false, темп = 1, голосRU = null, голосМуж = null, прошлое = '', прошлоеT = 0;
+  try { const c = JSON.parse(localStorage.getItem(КЛЮЧ) || 'null');
+    if (c) { вкл = !!c.вкл; темп = +c.темп || 1; } } catch (_) {}
+  const сохранить = () => { try { localStorage.setItem(КЛЮЧ, JSON.stringify({ вкл, темп })); } catch (_) {} window.dispatchEvent(new CustomEvent('mkg-change',{detail:{enabled:вкл}})); };
+
+  function выбратьГолос() {
+    if (!синт) return null;
+    const все = синт.getVoices() || [];
+    const ru = все.filter(v => /^ru/i.test(v.lang));
+    голосRU = ru.find(v => /Milena|Katya|Google|Microsoft/i.test(v.name)) || ru[0] || null;
+    голосМуж = ru.find(v => /(yuri|юрий|pavel|павел|dmitri|дмитрий|artem|артём|male)/i.test(v.name)) || null;
+    return голосRU;
+  }
+  if (синт) { выбратьГолос(); синт.addEventListener('voiceschanged', выбратьГолос); }
+
+  function ударения(t) {
+    return t.replace(/[А-Яа-яЁё]+/g, с => {
+      const н = УД[с.toLowerCase()];
+      if (!н) return с;
+      /* если слово было с большой буквы — оставляем большую */
+      return с[0] === с[0].toUpperCase() ? н[0].toUpperCase() + н.slice(1) : н;
+    });
+  }
+  function рольПоИмени(имя) {
+    if (!имя) return null;
+    for (const п of ИМЕНА) if (п[0].test(имя)) return п[1];
+    return 'обычный';
+  }
+  function ктоГоворит(t) {
+    if (window.__мкГолосРоль) { const р = window.__мкГолосРоль(t); if (р) return р; }
+    return рольПоИмени(говорящий(t));
+  }
+
+  function сказать(текст, роль) {
+    if (!вкл || !синт) return false;
+    const сырой = почистить(текст);
+    if (сырой.length < 3 || !/[А-Яа-яЁё]{2}/.test(сырой)) return false;
+    const now = Date.now();
+    if (сырой === прошлое && now - прошлоеT < 4000) return false;   // не повторяем одно и то же
+    прошлое = сырой; прошлоеT = now;
+    const выбор = роль || ктоГоворит(сырой) || 'обычный';
+    /* роль можно передать и готовым голосом {высота, темп} — так игра задаёт свой тембр */
+    const р = (выбор && typeof выбор === 'object') ? выбор : (РОЛИ[выбор] || РОЛИ.обычный);
+    try { синт.cancel(); } catch (_) {}
+    const у = new SpeechSynthesisUtterance(ударения(сырой));
+    у.lang = 'ru-RU';
+    const г = (р.мужской && голосМуж) ? голосМуж : голосRU;
+    if (г) у.voice = г;
+    /* 🤖 железный голос: рубим слова по гласным, получается механическая речь */
+    if (р.железный) у.text = у.text.replace(/([аеёиоуыэюяАЕЁИОУЫЭЮЯ])/g, '$1 ').replace(/\s+/g, ' ');
+    у.pitch = р.высота; у.rate = Math.max(0.3, Math.min(2.6, р.темп * темп)); у.volume = 1;
+    try { синт.speak(у); } catch (_) { return false; }
+    return true;
+  }
+
+  /* ── 👀 Ловим реплики сами: игра просто пишет их в свой блок ── */
+  function видно(э) {
+    const s = getComputedStyle(э);
+    if (s.display === 'none' || s.visibility === 'hidden' || parseFloat(s.opacity) <= 0.05) return false;
+    return !э.classList.contains('hidden');
+  }
+  /* «Большое приключение» умеет говорить само (со своими голосами) — туда не лезем */
+  const свояОзвучка = () => typeof window.speechMode === 'string';
+
+  function произнести(id, п, э) {
+    if (!вкл || свояОзвучка() || !видно(э) || (id==='subs'&&window.PhantomTapes?.ownsVoice)) return;
+    const ктоЭл = п.кто && $(п.кто), чтоЭл = п.что && $(п.что);
+    const текст = почистить((чтоЭл ? чтоЭл : э).textContent);
+    if (!текст) return;
+    let роль = (window.__мкГолосРоль && window.__мкГолосРоль(текст, э)) || null;
+    if (!роль && ктоЭл) роль = рольПоИмени(почистить(ктоЭл.textContent));
+    if (!роль) роль = п.роль || null;
+    if (!роль) {
+      роль = ктоГоворит(текст);
+      if (!роль && п.толькоИмя) return;      // в say попала подсказка, а не реплика — молчим
+    }
+    сказать(текст, роль || 'обычный');
+  }
+  function следить() {
+    if (свояОзвучка()) return;
+    Object.keys(РЕЧЬ).forEach(id => {
+      const э = $(id); if (!э || э.__mkg) return;
+      э.__mkg = 1;
+      const п = РЕЧЬ[id];
+      new MutationObserver(() => произнести(id, п, э))
+        .observe(э, { childList:true, characterData:true, subtree:true, attributes:true,
+                      attributeFilter:['class','style'] });
+    });
+  }
+  /* блоки появляются не сразу (сюжет, книга) — перепроверяем несколько раз */
+  [200, 900, 2500, 6000].forEach(t => setTimeout(следить, t));
+
+  /* ── кнопка в общей панели: тап — вкл/выкл, долгий тап — настройки ── */
+  function обновитьКнопку() { const b = $('mkg-кн'); if (b) b.textContent = вкл ? '🔊' : '🔇'; }
+  function переключить() {
+    стопПроба();вкл = !вкл; сохранить(); обновитьКнопку();
+    if (вкл) { прошлое = ''; if(!window.PhantomTapes?.ownsVoice) сказать('Аудиосубти́тры включены́. Подержи́ кно́пку до́льше — там го́лоса геро́ев.', 'обычный'); }
+    else { try { синт && синт.cancel(); } catch (_) {} }
+    нарисовать();
+  }
+  function кнопка() {
+    if ($('mkg-кн')) return;
+    /* в «Большом приключении» своя озвучка со своей настройкой — вторую кнопку не ставим */
+    if (typeof window.speechMode === 'string') return;
+    const бар = document.getElementById('mkl-bar');
+    const b = document.createElement('div');
+    b.id = 'mkg-кн'; b.title = 'Аудиосубтитры'; b.textContent = вкл ? '🔊' : '🔇';
+    if (бар) { b.className = 'mkl-b'; b.style.background = 'radial-gradient(circle at 35% 30%,#ffe27b,#b45309)'; бар.appendChild(b); }
+    else {
+      b.style.cssText = 'position:fixed;left:8px;bottom:14px;z-index:99999;width:42px;height:42px;' +
+        'border-radius:50%;border:2px solid #ffffff44;cursor:pointer;color:#fff;font:800 18px/1 system-ui;' +
+        'display:flex;align-items:center;justify-content:center;' +
+        'background:radial-gradient(circle at 35% 30%,#ffe27b,#b45309)';
+      document.body.appendChild(b);
+    }
+    let долго = null, былоДолго = false;
+    b.addEventListener('pointerdown', () => {
+      былоДолго = false;
+      долго = setTimeout(function () { былоДолго = true; открыть(); }, 550);
+    });
+    ['pointerup','pointerleave','pointercancel'].forEach(t =>
+      b.addEventListener(t, () => { if (долго) { clearTimeout(долго); долго = null; } }));
+    b.addEventListener('click', e => {
+      e.stopPropagation();
+      if (былоДолго) { былоДолго = false; return; }
+      переключить();
+    });
+  }
+
+  function открыть() { $('mkg-панель').classList.add('mkg-on'); нарисовать(); }
+  let пробаАудио=null;
+  function стопПроба(){if(пробаАудио){пробаАудио.onended=null;пробаАудио.pause();пробаАудио=null;}}
+  function пробаРечи(id){const было=вкл;вкл=true;прошлое='';сказать(РОЛИ[id].проба,id);вкл=было;}
+  function проба(id){стопПроба();try{синт&&синт.cancel();}catch(_){}const р=РОЛИ[id];if(!р)return;if(р.аудио){const a=new Audio(р.аудио);пробаАудио=a;a.onended=()=>{if(пробаАудио===a)пробаАудио=null;};a.play().catch(()=>{if(пробаАудио===a){стопПроба();пробаРечи(id);}});}else пробаРечи(id);} 
+  function нарисовать() {
+    const в = $('mkg-вкл'); if (!в) return;
+    в.textContent = вкл ? '🔇 ВЫКЛЮЧИТЬ' : '🔊 ВКЛЮЧИТЬ';
+    const нет = $('mkg-нет');
+    if (!синт || !выбратьГолос()) {
+      нет.style.display = 'block';
+      нет.textContent = !синт
+        ? 'Этот браузер не умеет говорить вслух. Попробуй Chrome или Safari.'
+        : 'Русский голос в системе не найден. На телефоне он обычно есть, а на компьютере ' +
+          'его ставят так: Настройки → Универсальный доступ → Устная речь → Голос системы → Русский.';
+    } else нет.style.display = 'none';
+
+    const с = $('mkg-скорость'); с.innerHTML = '';
+    [[0.8,'помедленнее'], [1,'обычно'], [1.2,'побыстрее']].forEach(п => {
+      const b = document.createElement('button'); b.textContent = п[1];
+      if (Math.abs(темп - п[0]) < 0.01) b.className = 'mkg-вкл';
+      b.onclick = () => { темп = п[0]; сохранить(); нарисовать();
+        const было = вкл; вкл = true; прошлое = ''; сказать('Вот так я бу́ду говори́ть.', 'обычный'); вкл = было; };
+      с.appendChild(b);
+    });
+    const к = $('mkg-кто'); к.innerHTML = '';
+    Object.keys(РОЛИ).sort((a,b)=>Number(!!РОЛИ[b].новый)-Number(!!РОЛИ[a].новый)).forEach(id => {
+      const b = document.createElement('button'); b.textContent = РОЛИ[id].имя;
+      b.onclick = () => проба(id);
+      к.appendChild(b);
+    });
+  }
+  function связать() {
+    const з = $('mkg-закрыть'); if (з && !з.onclick) з.onclick = () => {стопПроба();try{синт&&синт.cancel();}catch(_){}$('mkg-панель').classList.remove('mkg-on');};
+    const в = $('mkg-вкл');     if (в && !в.onclick) в.onclick = переключить;
+  }
+  [60, 500, 1500].forEach(t => setTimeout(() => { кнопка(); связать(); }, t));
+
+  window.МКГолос = {
+    get вкл() { return вкл; },
+    set вкл(v) { вкл = !!v;if(!вкл){стопПроба();try{синт&&синт.cancel();}catch(_){}} сохранить(); обновитьКнопку(); },
+    сказать: сказать, открыть: открыть, ударения: ударения, почистить: почистить,
+    роль: ктоГоворит, говорящий: говорящий, РОЛИ: РОЛИ, РЕЧЬ: РЕЧЬ,
+    следить: следить, проба: проба,
+    есть: function () { return !!(синт && выбратьГолос()); },
+  };
+})();
+</script>
+<!-- /🔊 АУДИОСУБТИТРЫ ПЛАНЕТЫ ИГР -->
