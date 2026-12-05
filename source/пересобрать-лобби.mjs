@@ -168,7 +168,8 @@ self.addEventListener('fetch', event => {
 
 const pictures = readdirSync(join(PWA,'img')).filter(f=>/\.(png|jpg|jpeg|webp)$/i.test(f) && !/^[a-z0-9]+-\d+\.jpg$/i.test(f)).sort();
 const icons = readdirSync(PWA).filter(f=>/\.png$/i.test(f)).sort();
-const assets = ['./manifest.webmanifest','./three.module.min.js',...icons.map(f=>'./'+f),...pictures.map(f=>'./img/'+f)];
+const models = readdirSync(join(PWA,'models')).filter(f=>/\.json$/i.test(f)).sort();
+const assets = ['./manifest.webmanifest','./three.module.min.js','./villain-viewer.js',...models.map(f=>'./models/'+f),...icons.map(f=>'./'+f),...pictures.map(f=>'./img/'+f)];
 const {swReg,sw} = createUpdater({prefix:'markgames-',assets});
 const oldRegister = "if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));";
 let html=readFileSync(join(PWA,'index.html'),'utf8')
