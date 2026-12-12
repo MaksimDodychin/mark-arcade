@@ -1189,7 +1189,20 @@ MarkSeason.setMusicPolicy(()=>false);
   #mkn-раунд:not([hidden]) {display:flex;flex-direction:column;}
   #mkn-раунд header {padding:6px 12px;background:#203448;font-size:14px;}
   #mkn-ход {margin-right:auto;}
-  #mkn-играКадр {width:100%;flex:1;min-height:0;border:none;}
+  #mkn-играПоле {position:relative;flex:1;min-height:0;}
+  #mkn-играКадр {display:block;width:100%;height:100%;border:none;}
+  #mkn-репликиПанель {position:absolute;z-index:3;top:8px;right:8px;box-sizing:border-box;width:min(420px,calc(100% - 16px));max-height:48%;min-height:100px;overflow:auto;overscroll-behavior:contain;background:#14243ff5;border:1px solid #759bbd;border-radius:14px;padding:12px;box-shadow:0 6px 24px #0008;}
+  #mkn-репликиПанель[hidden] {display:none;}
+  #mkn-репликиПанель p {font:600 12px/1.4 system-ui;margin:0 0 8px;color:#b9d1e8;}
+  #mkn-репликиСписок {display:flex;flex-direction:column;gap:6px;}
+  #mkn-репликиСписок button {text-align:left;white-space:normal;font:600 14px/1.35 system-ui;min-height:40px;}
+  #mkn-репликиЗакрыть {float:right;margin:0 0 6px 8px;}
+  #mkn-репликиЛента {position:absolute;z-index:2;top:8px;left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 24px));pointer-events:none;display:flex;flex-direction:column;gap:5px;max-height:30%;overflow:hidden;}
+  .mkn-реплика {background:#0b152be8;border:1px solid #8bc7eb99;border-radius:12px;padding:8px 12px;font:500 14px/1.4 system-ui;overflow-wrap:anywhere;}
+  .mkn-реплика b {color:#9edbff;}
+  #mkn-темаФраз {max-width:100%;background:#17283a;color:#fff;border:1px solid #759bbd;border-radius:8px;padding:8px;font:inherit;margin:6px 0 10px;}
+  #mkn-фразы button {white-space:normal;text-align:left;line-height:1.35;max-width:100%;}
+  @media(max-height:500px) {#mkn-раунд header {font-size:12px;gap:5px;}#mkn-раунд header button {padding:5px 8px;}.mkn-реплика {font-size:12px;padding:5px 9px;}#mkn-репликиПанель {max-height:60%;}}
   #mkn-внутри button,#mkn-раунд button,#mkn-домРяд button {cursor:pointer;padding:7px 11px;border-radius:8px;background:#344b60;color:#fff;border:1px solid #829aab;font:inherit;}
   #mkn-внутри button:disabled {opacity:.6;}#mkn-внутри .mkn-выбр {outline:2px solid #ffca64;background:#52543e;}
   #mkn-домРяд {display:flex;justify-content:center;gap:8px;margin:8px;}
@@ -1198,7 +1211,7 @@ MarkSeason.setMusicPolicy(()=>false);
   #mkn-внутри summary {display:none;}
 </style>
 <section id="mkn-внутри" hidden><article><header><h3 id="mkn-домНазвание"></h3><button id="mkn-домВыход">На площадь</button></header><div id="mkn-прилавок" hidden><p id="mkn-кошелёк"></p></div><div id="mkn-пульт" hidden><p id="mkn-право"></p></div></article></section>
-<section id="mkn-раунд" hidden><header><b id="mkn-ход"></b><span id="mkn-финишСчёт"></span><button id="mkn-финиш">🏁 Я прошёл</button><button id="mkn-стоп">На площадь всем</button></header><iframe allow="fullscreen 'none'" title="Игра комнаты" id="mkn-играКадр"></iframe></section>
+<section id="mkn-раунд" hidden><header><b id="mkn-ход"></b><span id="mkn-финишСчёт"></span><button id="mkn-репликиКнопка" aria-expanded="false" aria-controls="mkn-репликиПанель">💬 Реплики</button><button id="mkn-финиш">🏁 Я прошёл</button><button id="mkn-стоп">На площадь всем</button></header><div id="mkn-играПоле"><iframe allow="fullscreen 'none'" title="Игра комнаты" id="mkn-играКадр"></iframe><div id="mkn-репликиЛента" role="log" aria-live="polite" aria-label="Реплики игроков"></div><aside id="mkn-репликиПанель" aria-label="Выбрать реплику" hidden><button id="mkn-репликиЗакрыть" aria-label="Закрыть реплики">✕</button><p id="mkn-репликиТема"></p><div id="mkn-репликиСписок"></div></aside></div></section>
 <div id="mkn-табло"></div>
 <div id="mkn-пузырь"></div>
 <div id="mkn-мини"></div>
@@ -1296,7 +1309,7 @@ MarkSeason.setMusicPolicy(()=>false);
       <button class="mkn-кн mkn-зел" id="mkn-послать" style="max-width:96px">➤</button>
     </div>
     <div class="mkn-под" style="margin-bottom:6px">Или готовой фразой:</div>
-    <div id="mkn-фразы"></div>
+    <label for="mkn-темаФраз">Реплики для игры:</label><br><select id="mkn-темаФраз"></select><div id="mkn-фразы"></div>
   </div>
 
   <div class="mkn-карта" id="mkn-друзья">
@@ -1424,6 +1437,31 @@ MarkSeason.setMusicPolicy(()=>false);
     '🔁 Ещё разок, я почти выиграл',
     '😈 Я буду охотником!',
   ];
+
+  /* Реплики выбирает сам игрок; передаём их обычным чатом комнаты. */
+  const РЕПЛИКИ = {
+    kart: ['Я тебя сейчас обгоню!', 'Нет, я тебя обгоню!', 'Смотри, справа срезка!', 'Приберегу ускорение для прямой.', 'Вот это поворот! Держись!', 'Ещё круг — и узнаем, кто быстрее!'],
+    bitva: ['Эту комнату я беру на себя!', 'Оставь немного пыли и мне!', 'Кто аккуратнее уберёт кухню?', 'Осторожно, не задень вазу!', 'Встречаемся в коридоре.', 'Вот это чистота!'],
+    spider: ['Интересно, где там прячется паук?', 'Тише… кажется, он рядом.', 'Я нашёл ключ! Идём к двери.', 'В этот коридор мы уже заходили.', 'Беги! Я тоже его услышал!', 'Держимся вместе, так спокойнее.'],
+    nightshift: ['Надо как-то выбраться, мне тут не по себе.', 'Слышишь? Колёсики шуршат…', 'Посмотри по камерам, где Робот-Дефект.', 'Этот коридор слишком тёмный.', 'Смотри, офис открыт!', 'Тихо-тихо… он проехал мимо?', 'Выход рядом, не отставай!'],
+    phantom: ['Думаю, нам нужно взяться за руки и медленно возвращаться в трофейный зал.', 'Куда делся трофей?', 'Включи спектр, я почти ничего не вижу.', 'Ты тоже слышал этот шорох?', 'Как решить загадку?', 'Бежим в погреб!', 'Машина впереди, мы почти выбрались!'],
+    polthotel: ['Как решить загадку?', 'На какой этаж отправимся?', 'Посвети спектром, здесь что-то спрятано.', 'Я проверю эту комнату, а ты соседнюю.', 'Следы кошки ведут сюда!', 'Подожди у лифта, я сейчас приду.'],
+    adventure: ['Блик, кажется, впереди ловушка!', 'Давай проверим другую тропинку.', 'Тут нужна способность квантового костюма.', 'Останови время — платформы движутся!', 'Морок опять что-то задумал.', 'Прыгаем вместе на счёт три!'],
+    emoplanet: ['На каком острове ты сейчас?', 'Встретимся на Гармонии.', 'Мне тревожно. Давай немного передохнём.', 'Не слушай Морфа, мы твои друзья!', 'Вау, вот это удивление!', 'Давай справимся с этим чувством вместе.'],
+    technobunt: ['Кажется, эта техника за нами следит.', 'Фонари снова мигают!', 'Надо найти безопасный проход.', 'Прикрой меня, я проверю, что впереди.', 'Вместе справимся с этим роботом!'],
+    dustmaze: ['Слышишь? Пыльный мститель приближается!', 'Нам нужен другой проход.', 'Я запомнил этот поворот.', 'Тише, не попадись ему!', 'Вижу выход, за мной!'],
+    ghostlife: ['Посмотри, что спрятано за стеной.', 'Давай исследуем этот дом.', 'Кажется, здесь кто-то есть.', 'Побудь рядом, тут жутковато.'],
+    zasosalo: ['Вот это нас засосало!', 'Как отсюда выбраться?', 'Осторожно, впереди механизм!', 'Проверим проход по другую сторону.'],
+    obzhora: ['Оставь и мне что-нибудь вкусное!', 'Кажется, я уже проголодался.', 'Кто больше соберёт?', 'Ого, вот это добыча!'],
+    party: ['Готов? Сейчас начнётся!', 'Этот раунд будет за мной!', 'Вот это было близко!', 'Давай ещё один раунд!'],
+    draw: ['Кажется, я догадался!', 'Подожди, дорисую важную деталь.', 'А это что за забавный зверь?', 'Классно получилось!', 'Попробую нарисовать по-другому.'],
+    '3ddual': ['Какую фигурку ты печатаешь?', 'Моя уже почти готова!', 'Вот это получилась модель!', 'Сейчас проверим её на арене.'],
+    matshtorm: ['Давай посчитаем вместе.', 'Подожди, я проверю ответ.', 'Кажется, здесь есть хитрость.', 'Ура, получилось решить!'],
+    brain: ['Как решить загадку?', 'Давай начнём с подсказки.', 'Я вижу закономерность!', 'А если попробовать наоборот?', 'Проверим эту идею вместе.'],
+    superheroes: ['Покажи, на что способна твоя суперсила!', 'Осторожно, он похищает силы!', 'Попробуй догнать меня!', 'Вот это супергеройская битва!']
+  };
+  const ОБЩИЕ_РЕПЛИКИ = ['Подожди меня!', 'Где ты? Я тебя потерял.', 'Иди за мной!', 'Помоги, пожалуйста!', 'Хорошая идея!', 'У нас получилось!'];
+  function репликиДля(id) { return [...(РЕПЛИКИ[id] || []), ...ОБЩИЕ_РЕПЛИКИ]; }
 
   /* ── СОСТОЯНИЕ СЕТИ ── */
   let peer = null, хозяин = false, код = '', связи = [], хозСвязь = null;
@@ -1649,8 +1687,10 @@ MarkSeason.setMusicPolicy(()=>false);
   function чатСтрока(кто, текст) {
     const c = $('mkn-чат'); if (!c) return;
     const d = document.createElement('div'); d.className = 'mkn-стр';
-    d.innerHTML = кто === 'система' ? '<i style="opacity:.7">' + текст + '</i>'
-      : '<b>' + кто + ':</b> ' + текст;
+    const имя = document.createElement(кто === 'система' ? 'i' : 'b');
+    имя.textContent = кто === 'система' ? текст : кто + ': ';
+    d.appendChild(имя); if (кто !== 'система') d.appendChild(document.createTextNode(текст));
+    if (кто !== 'система' && раунд) показатьРеплику(кто, текст);
     c.appendChild(d); c.scrollTop = c.scrollHeight;
     while (c.children.length > 60) c.removeChild(c.firstChild);
   }
@@ -1658,7 +1698,33 @@ MarkSeason.setMusicPolicy(()=>false);
     if (!peer) { пузырь('Сначала войди в комнату'); return; }
     чатСтрока(профиль.имя, текст);
     разослать({ т:'чат', имя:профиль.имя, текст });
-    пузырь('💬 ' + профиль.имя + ': ' + текст, 2.5);
+    if (!раунд) пузырь('💬 ' + профиль.имя + ': ' + текст, 2.5);
+  }
+
+  function показатьРеплику(кто, текст) {
+    const лента = $('mkn-репликиЛента'), строка = document.createElement('div'), имя = document.createElement('b');
+    строка.className = 'mkn-реплика'; имя.textContent = кто + ': ';
+    строка.append(имя, document.createTextNode(текст)); лента.appendChild(строка);
+    // Одна плашка не закрывает игру; вся переписка остаётся в чате комнаты.
+    while (лента.children.length > 1) лента.firstElementChild.remove();
+    setTimeout(() => строка.remove(), Math.min(12000, Math.max(5000, String(текст).length * 75)));
+  }
+  function закрытьРеплики() {
+    $('mkn-репликиПанель').hidden = true;
+    $('mkn-репликиКнопка').setAttribute('aria-expanded', 'false');
+  }
+  function кнопкиРеплик(куда, список, вРаунде = false) {
+    куда.replaceChildren();
+    список.forEach(ф => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = ф;
+      b.onclick = () => { сказать(ф); if (вРаунде) { закрытьРеплики(); $('mkn-репликиКнопка').focus(); } };
+      куда.appendChild(b);
+    });
+  }
+  function выбратьФразы(id) {
+    const выбор = $('mkn-темаФраз');
+    выбор.value = РЕПЛИКИ[id] ? id : 'arcade';
+    кнопкиРеплик($('mkn-фразы'), выбор.value === 'arcade' ? [...ОБЩИЕ_РЕПЛИКИ, ...ФРАЗЫ] : репликиДля(выбор.value));
   }
 
   /* ── ГОЛОС ── */
@@ -2476,6 +2542,7 @@ MarkSeason.setMusicPolicy(()=>false);
   function показатьПортал(п) {
     const э = $('mkn-портал'); if (!э) return;
     if (!п) { э.style.display = 'none'; э.innerHTML = ''; return; }
+    if ($('mkn-темаФраз').value !== п.и.id) выбратьФразы(п.и.id);
     э.style.display = 'block';
     э.innerHTML = '<b>' + п.и.em + ' ' + п.и.имя + '</b><div class="mkn-ряд" style="margin-top:8px">' +
       (хозяин ? '<button class="mkn-кн mkn-зел" id="mkn-порталВсе">▶ ПОЗВАТЬ ВСЕХ</button>' : '<button class="mkn-кн mkn-зел" id="mkn-порталСказать">💬 ПРЕДЛОЖИТЬ</button>') +
@@ -2737,13 +2804,16 @@ MarkSeason.setMusicPolicy(()=>false);
     if(r.охотник)url.searchParams.set('роль',r.охотник===мойИд?'охотник':'беглец');
     $('mkn-играКадр').src=url.href;
     $('mkn-раунд').hidden=false;
+    выбратьФразы(r.gid);
     таблоРаунда();
   }
   function закрытьРаунд(){
     if(!раунд)return;
     const игра=играРаунда();
     for(const ч of раунд.чужие.values())if(ч.mesh)игра?.убрать?.(ч.mesh);
+    закрытьРеплики(); $('mkn-репликиЛента').replaceChildren();
     раунд=null;$('mkn-раунд').hidden=true;$('mkn-играКадр').src='about:blank';
+    выбратьФразы(ИГРА);
   }
   function стопРаунд(){
     if(!хозяин || !раунд)return;
@@ -2907,9 +2977,24 @@ MarkSeason.setMusicPolicy(()=>false);
     e.target.value = e.target.value.toUpperCase().replace(/[^А-ЯЁ]/g, '').slice(0, 5);
   });
   (function фразы() {
-    const р = $('mkn-фразы');
-    ФРАЗЫ.forEach(ф => { const b = document.createElement('button');
-      b.textContent = ф; b.onclick = () => сказать(ф); р.appendChild(b); });
+    const выбор = $('mkn-темаФраз');
+    [{id:'arcade',имя:'Общие и выбор игры'}, ...СПИСОК].forEach(и => {
+      const o = document.createElement('option'); o.value = и.id; o.textContent = и.имя; выбор.appendChild(o);
+    });
+    выбор.onchange = () => выбратьФразы(выбор.value);
+    выбратьФразы(ИГРА);
+    $('mkn-репликиКнопка').onclick = () => {
+      if (!раунд) return;
+      if (!$('mkn-репликиПанель').hidden) { закрытьРеплики(); return; }
+      $('mkn-репликиТема').textContent = имяИгры(раунд.gid) + ' · нажми, чтобы сказать друзьям';
+      кнопкиРеплик($('mkn-репликиСписок'), репликиДля(раунд.gid), true);
+      $('mkn-репликиПанель').hidden = false;
+      $('mkn-репликиКнопка').setAttribute('aria-expanded', 'true');
+    };
+    $('mkn-репликиЗакрыть').onclick = () => { закрытьРеплики(); $('mkn-репликиКнопка').focus(); };
+    $('mkn-репликиПанель').addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.stopPropagation(); закрытьРеплики(); $('mkn-репликиКнопка').focus(); }
+    });
   })();
 
   /* ── кнопка 👥 в общей панели ── */
@@ -3434,7 +3519,7 @@ MarkSeason.setMusicPolicy(()=>false);
 <!-- /🔊 АУДИОСУБТИТРЫ ПЛАНЕТЫ ИГР -->
 
 <!-- PLANETA_UPDATER_START -->
-<script>window.__APP_VER="f77fb3ed04";</script>
+<script>window.__APP_VER="015352d302";</script>
 
 <script>
 /* scoped PWA updater: the installed offline copy stays until a verified replacement activates. */
